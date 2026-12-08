@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-Koop Parcel</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mut:#6b7488;--pri:#1f5eff;--pri2:#e8efff;--bd:#e2e7f1;--ok:#12805c;--warn:#b7791f;--bad:#c53030}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+header{background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:5}
+header h1{font-size:1.05rem;margin:0}
+header small{opacity:.85;display:block;font-size:.75rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+nav button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-size:.9rem;cursor:pointer;white-space:nowrap;color:var(--tx)}
+nav button.on{background:var(--pri2);color:var(--pri);font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:14px 16px 60px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:1rem}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;font:inherit;background:#fff}
+textarea{resize:vertical}
+label{display:block;font-size:.82rem;color:var(--mut);margin:10px 0 4px}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn.bad{background:#fdecec;color:var(--bad)}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.6}
+.btn.sm{padding:6px 10px;font-size:.82rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 140px}
+.row>.btn{flex:0 0 auto}
+.mut{color:var(--mut);font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.pc{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer}
+.pc:hover{border-color:var(--pri)}
+.pc .im{aspect-ratio:4/3;background:#e9edf5;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.8rem}
+.pc img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .tx{padding:10px 12px}
+.pc .nm{font-size:1.1rem;font-weight:700;line-height:1.25;word-break:break-word}
+.pc .no{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--mut);margin:2px 0 6px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.74rem;font-weight:600;background:#e9edf5}
+.s-baru{background:#e0ebff;color:#1a47c7}.s-belum{background:#fff3d6;color:#8a5a00}.s-sah{background:#efe4ff;color:#6a2fc7}.s-serah{background:#d9f5e8;color:#0d6b4b}.s-masalah{background:#fde3e3;color:#a32020}
+.ov{position:fixed;inset:0;background:rgba(10,15,30,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.box{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+@media(min-width:640px){.ov{align-items:center}.box{border-radius:18px}}
+.box img.big{width:100%;border-radius:12px;margin-bottom:10px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:.92rem}
+.kv span:first-child{color:var(--mut)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:#fff;border-radius:10px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.login{max-width:400px;margin:8vh auto;padding:0 16px}
+.login h1{text-align:center;margin:0 0 4px}
+.login p{text-align:center;color:var(--mut);margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:1.6rem}
+.bar{display:flex;align-items:center;gap:8px;font-size:.8rem;margin:4px 0}
+.bar i{display:block;height:12px;background:var(--pri);border-radius:6px;min-width:2px}
+.bar span:first-child{width:52px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+td,th{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b2333;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;z-index:50;display:none;max-width:90vw}
+#toast.err{background:var(--bad)}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ===== TETAPAN: ubah 3 baris ini sahaja ===== */
+const CFG = {
+  URL: 'https://ztyorafrnbosjdifhdmh.supabase.co/rest/v1/',
+  KEY: 'sb_publishable_fpE2A4Wl5oonCUugA30yBg_uTV_Sv2V',
+  MAKTAB: 'MRSM Arau'
+};
+/* ============================================ */
+
+const sb = supabase.createClient(CFG.URL, CFG.KEY);
+const STATUS = ['Baru Diterima','Belum Diambil','Dalam Pengesahan','Telah Diserahkan','Bermasalah'];
+const SCLASS = {'Baru Diterima':'s-baru','Belum Diambil':'s-belum','Dalam Pengesahan':'s-sah','Telah Diserahkan':'s-serah','Bermasalah':'s-masalah'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hari = () => new Date().toLocaleDateString('sv-SE');
+const fmt = d => { if (!d) return '-'; const [y,m,t] = String(d).slice(0,10).split('-'); return `${t}/${m}/${y}`; };
+const fmtMasa = d => d ? new Date(d).toLocaleString('ms-MY') : '-';
+const badge = s => `<span class="badge ${SCLASS[s]||''}">${esc(s)}</span>`;
+
+let me = null;            // {tipe:'pelajar',no} atau {tipe:'staf',p:{...}}
+let parcels = [];
+let filt = {q:'', status:'', dari:'', hingga:''};
+let page = 'katalog';
+
+function toast(m, err) {
+  const t = $('#toast'); t.textContent = m; t.className = err ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 3500);
+}
+function openModal(html) {
+  $('#modal').innerHTML = `<div class="ov"><div class="box">${html}</div></div>`;
+  $('#modal .ov').addEventListener('mousedown', e => { if (e.target.classList.contains('ov')) closeModal(); });
+}
+function closeModal() { $('#modal').innerHTML = ''; }
+
+/* ---------- MULA ---------- */
+async function init() {
+  if (CFG.URL.startsWith('ISI_')) { $('#app').innerHTML = '<div class="login"><div class="card"><h3>Belum disetkan</h3><p style="text-align:left">Buka index.html dan isi SUPABASE URL serta ANON KEY di bahagian TETAPAN.</p></div></div>'; return; }
+  const no = sessionStorage.getItem('no_maktab');
+  if (no) { me = {tipe:'pelajar', no}; return mula(); }
+  const { data } = await sb.auth.getSession();
+  if (data.session) { const ok = await muatProfil(); if (!ok) await sb.auth.signOut(); }
+  mula();
+}
+async function mula() { if (me) { await muatParcel(); shell(); } else loginView(); }
+
+async function muatProfil() {
+  const { data: u } = await sb.auth.getUser();
+  if (!u.user) return false;
+  const { data, error } = await sb.from('staf').select('*').eq('user_id', u.user.id).maybeSingle();
+  if (error || !data || !data.aktif) return false;
+  me = {tipe:'staf', p:data};
+  return true;
+}
+
+/* ---------- LOGIN ---------- */
+function loginView(tab = 'pelajar') {
+  $('#app').innerHTML = `<div class="login">
+    <h1>📦 E-Koop Parcel</h1><p>${esc(CFG.MAKTAB)}</p>
+    <div class="tabs"><button id="tp" class="${tab==='pelajar'?'on':''}">Pelajar</button><button id="ts" class="${tab==='staf'?'on':''}">Staf</button></div>
+    <div class="card">
+    ${tab==='pelajar' ? `<form id="f">
+      <label>Nombor maktab</label><input name="no" autocomplete="off" required placeholder="cth: 12345">
+      <p></p><button class="btn" style="width:100%">Masuk</button></form>`
+    : `<form id="f">
+      <label>ID staf</label><input name="id" autocomplete="username" required>
+      <label>Kata laluan</label><input name="pw" type="password" autocomplete="current-password" required>
+      <p></p><button class="btn" style="width:100%">Log masuk</button></form>`}
+    </div></div>`;
+  $('#tp').onclick = () => loginView('pelajar');
+  $('#ts').onclick = () => loginView('staf');
+  $('#f').onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector('button'); b.disabled = true;
+    try {
+      if (tab === 'pelajar') {
+        const no = f.get('no').trim().toUpperCase();
+        const { data, error } = await sb.rpc('semak_pelajar', {p_no: no});
+        if (error) throw error;
+        if (!data) throw new Error('Nombor maktab tidak dijumpai atau akaun tidak aktif.');
+        sessionStorage.setItem('no_maktab', no); me = {tipe:'pelajar', no};
+      } else {
+        const email = f.get('id').trim().toLowerCase() + '@staf.maktab';
+        const { error } = await sb.auth.signInWithPassword({email, password: f.get('pw')});
+        if (error) throw new Error('ID atau kata laluan salah.');
+        if (!(await muatProfil())) { await sb.auth.signOut(); throw new Error('Akaun staf tidak aktif atau tiada profil.'); }
+      }
+      page = 'katalog'; await mula();
+    } catch (err) { toast(err.message, 1); b.disabled = false; }
+  };
+}
+async function logout() { sessionStorage.removeItem('no_maktab'); await sb.auth.signOut(); me = null; parcels = []; filt = {q:'',status:'',dari:'',hingga:''}; loginView(); }
+
+/* ---------- DATA ---------- */
+async function ambilSemua(jadual, susun, asc) {
+  let all = [], from = 0;
+  while (true) {
+    const { data, error } = await sb.from(jadual).select('*').order(susun, {ascending: !!asc}).range(from, from + 999);
+    if (error) { toast(error.message, 1); break; }
+    all = all.concat(data); if (data.length < 1000) break; from += 1000;
+  }
+  return all;
+}
+async function muatParcel() {
+  if (me.tipe === 'pelajar') {
+    const { data, error } = await sb.rpc('katalog', {p_no: me.no});
+    if (error) return toast('Gagal memuat katalog.', 1);
+    parcels = data || [];
+  } else parcels = await ambilSemua('parcel', 'created_at', false);
+}
+
+/* ---------- RANGKA ---------- */
+function shell() {
+  const staf = me.tipe === 'staf', admin = staf && me.p.peranan === 'admin';
+  const tabs = [['katalog','Katalog']];
+  if (staf) tabs.push(['statistik','Statistik']);
+  if (admin) tabs.push(['pelajar','Pelajar'],['staf','Staf'],['audit','Audit Log']);
+  $('#app').innerHTML = `<header><div><h1>📦 E-Koop Parcel</h1><small>${esc(CFG.MAKTAB)} · ${staf ? esc(me.p.id_staf) + ' (' + (admin ? 'Admin' : 'ALK') + ')' : 'Pelajar ' + esc(me.no)}</small></div><button class="btn sec sm" id="lo">Keluar</button></header>
+  ${tabs.length > 1 ? `<nav>${tabs.map(t => `<button data-p="${t[0]}" class="${page===t[0]?'on':''}">${t[1]}</button>`).join('')}</nav>` : ''}
+  <main id="kandungan"></main>`;
+  $('#lo').onclick = logout;
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => { page = b.dataset.p; shell(); });
+  ({katalog:pgKatalog, statistik:pgStatistik, pelajar:pgPelajar, staf:pgStaf, audit:pgAudit})[page]();
+}
+
+/* ---------- KATALOG ---------- */
+function tapis() {
+  const q = filt.q.toLowerCase();
+  return parcels.filter(p => (!q || p.nama_penerima.toLowerCase().includes(q) || p.no_unik.toLowerCase().includes(q))
+    && (!filt.status || p.status === filt.status)
+    && (!filt.dari || p.tarikh_terima >= filt.dari)
+    && (!filt.hingga || p.tarikh_terima <= filt.hingga));
+}
+function kad(p) {
+  return `<div class="pc" data-id="${esc(p.id)}"><div class="im">${p.gambar_url ? `<img loading="lazy" src="${esc(p.gambar_url)}" alt="">` : 'Tiada gambar'}</div>
+  <div class="tx"><div class="nm">${esc(p.nama_penerima)}</div><div class="no">${esc(p.no_unik)}</div>${badge(p.status)}<div class="mut" style="margin-top:4px">${fmt(p.tarikh_terima)}</div></div></div>`;
+}
+function lukisGrid() {
+  const r = tapis();
+  $('#cnt').textContent = r.length + ' parcel';
+  $('#grid').innerHTML = r.length ? r.slice(0, 300).map(kad).join('') : '<div class="empty" style="grid-column:1/-1">Tiada parcel dijumpai.</div>';
+}
+function pgKatalog() {
+  const staf = me.tipe === 'staf';
+  $('#kandungan').innerHTML = `<div class="card">
+    <div class="row"><input id="q" placeholder="Cari nama penerima atau nombor unik..." value="${esc(filt.q)}">
+    ${staf ? '<button class="btn" id="baru">+ Daftar parcel</button>' : ''}</div>
+    <div class="row" style="margin-top:8px">
+      <select id="fs"><option value="">Semua status</option>${STATUS.map(s => `<option ${filt.status===s?'selected':''}>${s}</option>`).join('')}</select>
+      <input id="fd" type="date" value="${filt.dari}" title="Dari tarikh"><input id="fh" type="date" value="${filt.hingga}" title="Hingga tarikh">
+    </div><div class="mut" id="cnt" style="margin-top:8px"></div></div>
+    <div class="grid" id="grid"></div>`;
+  $('#q').oninput = e => { filt.q = e.target.value; lukisGrid(); };
+  $('#fs').onchange = e => { filt.status = e.target.value; lukisGrid(); };
+  $('#fd').onchange = e => { filt.dari = e.target.value; lukisGrid(); };
+  $('#fh').onchange = e => { filt.hingga = e.target.value; lukisGrid(); };
+  $('#grid').onclick = e => { const c = e.target.closest('[data-id]'); if (c) butiran(c.dataset.id); };
+  if (staf) $('#baru').onclick = () => borangParcel();
+  lukisGrid();
+}
+
+function butiran(id) {
+  const p = parcels.find(x => x.id === id); if (!p) return;
+  const staf = me.tipe === 'staf', admin = staf && me.p.peranan === 'admin';
+  openModal(`${p.gambar_url ? `<img class="big" src="${esc(p.gambar_url)}" alt="">` : ''}
+    <h2 style="margin:0 0 4px">${esc(p.nama_penerima)}</h2>${badge(p.status)}
+    <div style="margin-top:10px">
+      <div class="kv"><span>Nombor unik</span><b>${esc(p.no_unik)}</b></div>
+      <div class="kv"><span>Tarikh terima</span><span>${fmt(p.tarikh_terima)}</span></div>
+      ${staf ? `<div class="kv"><span>Catatan</span><span>${esc(p.catatan || '-')}</span></div>
+      <div class="kv"><span>Didaftar oleh</span><span>${esc(p.didaftar_oleh || '-')}</span></div>
+      ${p.diserahkan_pada ? `<div class="kv"><span>Diserahkan</span><span>${fmtMasa(p.diserahkan_pada)} (${esc(p.diserahkan_oleh || '')})</span></div>` : ''}` : ''}
+    </div>
+    <div class="row" style="margin-top:14px">
+      ${staf && p.status !== 'Telah Diserahkan' ? '<button class="btn ok" id="bs">Serahkan parcel</button>' : ''}
+      ${staf ? '<button class="btn sec" id="be">Kemas kini</button>' : ''}
+      ${admin ? '<button class="btn bad" id="bd">Padam</button>' : ''}
+      <button class="btn sec" id="bt">Tutup</button></div>`);
+  $('#bt').onclick = closeModal;
+  if (staf) {
+    $('#be').onclick = () => borangParcel(p);
+    if ($('#bs')) $('#bs').onclick = () => serah(p);
+    if (admin) $('#bd').onclick = () => padam(p);
+  }
+}
+
+/* ---------- STAF: PARCEL ---------- */
+function janaNo() { const d = hari().replace(/-/g, '').slice(2); return `P${d}-${Math.floor(100 + Math.random() * 900)}`; }
+function mampat(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+      c.toBlob(b => b ? res(b) : rej(new Error('Gambar tidak sah.')), 'image/jpeg', .75);
+    };
+    img.onerror = () => rej(new Error('Gambar tidak sah.'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+async function muatNaik(file) {
+  const blob = await mampat(file), path = `${new Date().getFullYear()}/${crypto.randomUUID()}.jpg`;
+  const { error } = await sb.storage.from('parcel').upload(path, blob, {contentType: 'image/jpeg'});
+  if (error) throw error;
+  return sb.storage.from('parcel').getPublicUrl(path).data.publicUrl;
+}
+function pathGambar(url) { const i = (url || '').indexOf('/parcel/'); return i < 0 ? null : url.slice(i + 8); }
+async function audit_ok(p) { await muatParcel(); }
+
+function borangParcel(p) {
+  const e = !!p;
+  openModal(`<h3>${e ? 'Kemas kini parcel' : 'Daftar parcel baharu'}</h3>
+  <form id="fp">
+    <label>Nama penerima</label><input name="nama" required value="${esc(p?.nama_penerima)}">
+    <label>Nombor unik parcel</label><div class="row"><input name="no" required value="${esc(p?.no_unik || janaNo())}"><button type="button" class="btn sec sm" id="jn">Jana</button></div>
+    <label>Tarikh terima</label><input name="tarikh" type="date" required value="${p?.tarikh_terima || hari()}">
+    <label>Status</label><select name="status">${STATUS.map(s => `<option ${(p?.status || 'Baru Diterima') === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    <label>Gambar parcel ${e && p.gambar_url ? '(biar kosong untuk kekalkan gambar sedia ada)' : ''}</label><input name="gambar" type="file" accept="image/*" capture="environment">
+    <label>Catatan (pilihan, staf sahaja)</label><textarea name="catatan" rows="2">${esc(p?.catatan)}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn">${e ? 'Simpan' : 'Daftar'}</button><button type="button" class="btn sec" id="bt">Batal</button></div>
+  </form>`);
+  $('#bt').onclick = closeModal;
+  $('#jn').onclick = () => { $('#fp [name=no]').value = janaNo(); };
+  $('#fp').onsubmit = async ev => {
+    ev.preventDefault(); const f = new FormData(ev.target), b = ev.target.querySelector('button.btn'); b.disabled = true; b.textContent = 'Menyimpan...';
+    try {
+      const row = {nama_penerima: f.get('nama').trim(), no_unik: f.get('no').trim().toUpperCase(), tarikh_terima: f.get('tarikh'), status: f.get('status'), catatan: f.get('catatan').trim() || null};
+      const file = f.get('gambar');
+      if (file && file.size) { row.gambar_url = await muatNaik(file); if (e) { const old = pathGambar(p.gambar_url); if (old) sb.storage.from('parcel').remove([old]); } }
+      if (e && row.status === 'Telah Diserahkan' && !p.diserahkan_pada) { row.diserahkan_pada = new Date().toISOString(); row.diserahkan_oleh = me.p.id_staf; }
+      let r;
+      if (e) r = await sb.from('parcel').update(row).eq('id', p.id);
+      else { row.didaftar_oleh = me.p.id_staf; r = await sb.from('parcel').insert(row); }
+      if (r.error) throw new Error(r.error.code === '23505' ? 'Nombor unik itu sudah digunakan.' : r.error.message);
+      closeModal(); toast(e ? 'Parcel dikemas kini.' : 'Parcel didaftar.'); await muatParcel(); shell();
+    } catch (err) { toast(err.message, 1); b.disabled = false; b.textContent = e ? 'Simpan' : 'Daftar'; }
+  };
+}
+
+function serah(p) {
+  openModal(`<h3>Serahkan parcel</h3>
+    <div class="kv"><span>Penerima</span><b>${esc(p.nama_penerima)}</b></div>
+    <div class="kv"><span>Nombor unik</span><b>${esc(p.no_unik)}</b></div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:.95rem;margin-top:14px"><input type="checkbox" id="ck" style="width:auto"> Saya telah mengesahkan identiti penerima</label>
+    <div class="row" style="margin-top:14px"><button class="btn ok" id="ya" disabled>Sahkan penyerahan</button><button class="btn sec" id="bt">Batal</button></div>`);
+  $('#ck').onchange = e => $('#ya').disabled = !e.target.checked;
+  $('#bt').onclick = closeModal;
+  $('#ya').onclick = async () => {
+    const { error } = await sb.from('parcel').update({status: 'Telah Diserahkan', diserahkan_pada: new Date().toISOString(), diserahkan_oleh: me.p.id_staf}).eq('id', p.id);
+    if (error) return toast(error.message, 1);
+    closeModal(); toast('Parcel telah diserahkan.'); await muatParcel(); shell();
+  };
+}
+function padam(p) {
+  openModal(`<h3>Padam parcel?</h3><p>${esc(p.nama_penerima)} (${esc(p.no_unik)}) akan dipadam kekal. Tindakan ini direkod dalam audit log.</p>
+    <div class="row"><button class="btn bad" id="ya">Ya, padam</button><button class="btn sec" id="bt">Batal</button></div>`);
+  $('#bt').onclick = closeModal;
+  $('#ya').onclick = async () => {
+    const { error } = await sb.from('parcel').delete().eq('id', p.id);
+    if (error) return toast(error.message, 1);
+    const old = pathGambar(p.gambar_url); if (old) sb.storage.from('parcel').remove([old]);
+    closeModal(); toast('Parcel dipadam.'); await muatParcel(); shell();
+  };
+}
+
+/* ---------- STATISTIK ---------- */
+function pgStatistik() {
+  const c = s => parcels.filter(p => p.status === s).length;
+  const hariIni = hari();
+  const hariLepas = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv-SE'); };
+  const dayRows = []; for (let i = 13; i >= 0; i--) dayRows.push(hariLepas(i));
+  const terima = dayRows.map(d => parcels.filter(p => p.tarikh_terima === d).length);
+  const serahan = dayRows.map(d => parcels.filter(p => p.diserahkan_pada && new Date(p.diserahkan_pada).toLocaleDateString('sv-SE') === d).length);
+  const mx = Math.max(1, ...terima, ...serahan);
+  const bar = (arr) => dayRows.map((d, i) => `<div class="bar"><span>${fmt(d).slice(0,5)}</span><i style="width:${arr[i] / mx * 70}%"></i><span style="width:auto">${arr[i]}</span></div>`).join('');
+  $('#kandungan').innerHTML = `<div class="stats">
+    <div class="stat"><span class="mut">Jumlah diterima</span><b>${parcels.length}</b></div>
+    <div class="stat"><span class="mut">Belum diambil</span><b>${parcels.filter(p => p.status !== 'Telah Diserahkan').length}</b></div>
+    <div class="stat"><span class="mut">Telah diserahkan</span><b>${c('Telah Diserahkan')}</b></div>
+    <div class="stat"><span class="mut">Bermasalah</span><b>${c('Bermasalah')}</b></div>
+    <div class="stat"><span class="mut">Diterima hari ini</span><b>${parcels.filter(p => p.tarikh_terima === hariIni).length}</b></div></div>
+    <div class="card"><h3>Mengikut status</h3>${STATUS.map(s => `<div class="kv"><span>${badge(s)}</span><b>${c(s)}</b></div>`).join('')}</div>
+    <div class="card"><h3>Penerimaan 14 hari terakhir</h3>${bar(terima)}</div>
+    <div class="card"><h3>Penyerahan 14 hari terakhir</h3>${bar(serahan)}</div>`;
+}
+
+/* ---------- ADMIN: PELAJAR ---------- */
+async function pgPelajar() {
+  const k = $('#kandungan'); k.innerHTML = '<div class="empty">Memuatkan...</div>';
+  let rows = await ambilSemua('pelajar', 'no_maktab', true);
+  k.innerHTML = `<div class="card"><h3>Tambah pelajar</h3><form id="fpl" class="row"><input name="no" placeholder="Nombor maktab" required><input name="nama" placeholder="Nama (pilihan)"><button class="btn">Tambah</button></form></div>
+  <div class="card"><h3>Import beramai-ramai</h3><p class="mut">Satu baris satu pelajar: <code>nombormaktab,nama</code> (nama boleh dikosongkan). Boleh pilih fail CSV atau tampal terus.</p>
+    <input type="file" id="csv" accept=".csv,.txt"><p></p><textarea id="imp" rows="5" placeholder="12345,Ali bin Abu"></textarea><p></p><button class="btn" id="bimp">Import</button></div>
+  <div class="card"><h3>Senarai pelajar (<span id="n"></span>)</h3><input id="cari" placeholder="Cari nombor atau nama..."><p></p><div class="scroll"><table><thead><tr><th>No. maktab</th><th>Nama</th><th>Status</th><th></th></tr></thead><tbody id="lst"></tbody></table></div></div>`;
+  const lukis = () => {
+    const q = $('#cari').value.toLowerCase();
+    const r = rows.filter(x => !q || x.no_maktab.toLowerCase().includes(q) || (x.nama || '').toLowerCase().includes(q));
+    $('#n').textContent = rows.length;
+    $('#lst').innerHTML = r.slice(0, 200).map(x => `<tr><td>${esc(x.no_maktab)}</td><td>${esc(x.nama || '-')}</td><td>${x.aktif ? 'Aktif' : '<span style="color:var(--bad)">Tidak aktif</span>'}</td>
+      <td style="white-space:nowrap"><button class="btn sec sm" data-a="tog" data-no="${esc(x.no_maktab)}">${x.aktif ? 'Nyahaktif' : 'Aktifkan'}</button> <button class="btn bad sm" data-a="del" data-no="${esc(x.no_maktab)}">Padam</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Tiada rekod.</td></tr>';
+  };
+  lukis();
+  $('#cari').oninput = lukis;
+  $('#lst').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return; const no = b.dataset.no, x = rows.find(r => r.no_maktab === no);
+    if (b.dataset.a === 'tog') { const { error } = await sb.from('pelajar').update({aktif: !x.aktif}).eq('no_maktab', no); if (error) return toast(error.message, 1); x.aktif = !x.aktif; }
+    else { if (!confirm('Padam pelajar ' + no + '?')) return; const { error } = await sb.from('pelajar').delete().eq('no_maktab', no); if (error) return toast(error.message, 1); rows = rows.filter(r => r.no_maktab !== no); }
+    lukis();
+  };
+  $('#fpl').onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target);
+    const { error } = await sb.from('pelajar').insert({no_maktab: f.get('no').trim().toUpperCase(), nama: f.get('nama').trim() || null});
+    if (error) return toast(error.code === '23505' ? 'Nombor maktab sudah wujud.' : error.message, 1);
+    toast('Pelajar ditambah.'); pgPelajar();
+  };
+  $('#csv').onchange = async e => { const f = e.target.files[0]; if (f) $('#imp').value = await f.text(); };
+  $('#bimp').onclick = async () => {
+    const out = new Map();
+    $('#imp').value.split(/\r?\n/).forEach(l => {
+      const [no, ...n] = l.split(/[,;\t]/); const k2 = (no || '').trim().toUpperCase();
+      if (k2 && !/^(NO|NOMBOR)/.test(k2)) out.set(k2, {no_maktab: k2, nama: n.join(' ').trim() || null, aktif: true});
+    });
+    const list = [...out.values()]; if (!list.length) return toast('Tiada data untuk diimport.', 1);
+    for (let i = 0; i < list.length; i += 500) {
+      const { error } = await sb.from('pelajar').upsert(list.slice(i, i + 500), {onConflict: 'no_maktab'});
+      if (error) return toast(error.message, 1);
+    }
+    toast(list.length + ' pelajar diimport.'); pgPelajar();
+  };
+}
+
+/* ---------- ADMIN: STAF ---------- */
+async function pgStaf() {
+  const k = $('#kandungan'); k.innerHTML = '<div class="empty">Memuatkan...</div>';
+  const { data, error } = await sb.from('staf').select('*').order('id_staf');
+  if (error) return toast(error.message, 1);
+  k.innerHTML = `<div class="card"><h3>Akaun staf</h3>
+    <p class="mut">Akaun baharu dicipta di dashboard Supabase (Authentication &gt; Users &gt; Add user) dengan emel <b>ID@staf.maktab</b> dan kata laluan, tandakan Auto Confirm User. Ia akan muncul di sini sebagai ALK. Reset kata laluan juga dibuat di dashboard.</p>
+    <div class="scroll"><table><thead><tr><th>ID</th><th>Nama</th><th>Peranan</th><th>Status</th></tr></thead><tbody>
+    ${data.map(s => { const diri = s.user_id === me.p.user_id; return `<tr><td>${esc(s.id_staf)}</td>
+      <td><input data-id="${s.user_id}" data-f="nama" value="${esc(s.nama || '')}"></td>
+      <td><select data-id="${s.user_id}" data-f="peranan" ${diri ? 'disabled' : ''}><option value="alk" ${s.peranan==='alk'?'selected':''}>ALK</option><option value="admin" ${s.peranan==='admin'?'selected':''}>Admin</option></select></td>
+      <td><select data-id="${s.user_id}" data-f="aktif" ${diri ? 'disabled' : ''}><option value="true" ${s.aktif?'selected':''}>Aktif</option><option value="false" ${!s.aktif?'selected':''}>Tidak aktif</option></select></td></tr>`; }).join('')}
+    </tbody></table></div></div>`;
+  k.onchange = async e => {
+    const t = e.target; if (!t.dataset.f) return;
+    let v = t.value; if (t.dataset.f === 'aktif') v = v === 'true';
+    const { error } = await sb.from('staf').update({[t.dataset.f]: v}).eq('user_id', t.dataset.id);
+    toast(error ? error.message : 'Disimpan.', !!error);
+  };
+}
+
+/* ---------- ADMIN: AUDIT ---------- */
+function ringkas(a) {
+  const b = a.butiran || {};
+  if (b.no_unik) return `${b.no_unik} · ${b.nama_penerima || ''} [${b.status || ''}]`;
+  if (b.no_maktab) return `${b.no_maktab} ${b.nama || ''}${b.aktif === false ? ' (tidak aktif)' : ''}`;
+  if (b.id_staf) return `${b.id_staf} (${b.peranan}${b.aktif === false ? ', tidak aktif' : ''})`;
+  return '';
+}
+async function pgAudit() {
+  const k = $('#kandungan'); k.innerHTML = '<div class="empty">Memuatkan...</div>';
+  const { data, error } = await sb.from('audit_log').select('*').order('masa', {ascending: false}).limit(200);
+  if (error) return toast(error.message, 1);
+  const T = {INSERT: 'Tambah', UPDATE: 'Kemas kini', DELETE: 'Padam'};
+  k.innerHTML = `<div class="card"><h3>Sejarah aktiviti (200 terkini)</h3><div class="scroll"><table><thead><tr><th>Masa</th><th>Pengguna</th><th>Tindakan</th><th>Butiran</th></tr></thead><tbody>
+    ${data.map(a => `<tr><td>${fmtMasa(a.masa)}</td><td>${esc(a.pengguna)}</td><td>${esc(T[a.tindakan] || a.tindakan)} ${esc(a.jadual)}</td><td>${esc(ringkas(a))}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">Tiada rekod.</td></tr>'}
+    </tbody></table></div></div>`;
+}
+
+init();
+</script>
+</body>
+</html>
